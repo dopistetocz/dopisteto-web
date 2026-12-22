@@ -1,0 +1,82 @@
+@import 'tailwindcss';
+
+/* Barvy se berou z proměnných níže. Tři základní (--paper, --accent, --ink)
+   přepisuje src/theme/applyTheme.ts podle zvolené varianty obálky. */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-accent: var(--accent);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-outline: var(--outline);
+  --font-serif: 'Lora Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+}
+
+:root {
+  --paper: #f4eee3;
+  --accent: #8e2a1f;
+  --ink: #2a211c;
+  --muted: color-mix(in srgb, var(--ink) 62%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 24%, var(--paper));
+  --outline: color-mix(in srgb, var(--accent) 13%, var(--paper));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Tečkované řádky jako v deníku. Výška řádku musí odpovídat line-height textu. */
+.dotted-lines {
+  line-height: 2.25rem;
+  background-image: radial-gradient(circle, var(--line) 0.7px, transparent 1px);
+  background-size: 4px 2.25rem;
+  background-position: 0 1rem;
+}
+
+/* Jediná animace při načtení: dva kruhy z obálky se k sobě přiblíží. */
+@keyframes meet-left {
+  from {
+    transform: translateX(-70px);
+    opacity: 0;
+  }
+}
+@keyframes meet-right {
+  from {
+    transform: translateX(70px);
+    opacity: 0;
+  }
+}
+.circle-left {
+  animation: meet-left 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.circle-right {
+  animation: meet-right 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .circle-left,
+  .circle-right {
+    animation: none;
+  }
+  body {
+    transition: none;
+  }
+}
