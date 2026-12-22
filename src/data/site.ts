@@ -37,6 +37,14 @@ export const site: SiteConfig = {
     freeFromCzk: null,
     methods: [
       {
+        id: 'alzabox',
+        name: 'AlzaBox',
+        // Cena za odeslání soukromého balíku přes AlzaBox. Ověř a uprav.
+        priceCzk: 54,
+        requiresPickupPoint: true,
+        pickupProvider: 'alzabox',
+      },
+      {
         id: 'packeta-point',
         name: 'Zásilkovna – výdejní místo nebo Z-BOX',
         // Ceny ověř v aplikaci/ceníku Zásilkovny a uprav.
@@ -58,9 +66,9 @@ export const site: SiteConfig = {
     mode: 'manual',
     bank: {
       // IBAN bez mezer, např. 'CZ6508000000192000145399'. Bez něj se QR kód nezobrazí.
-      iban: '',
+      iban: 'CZ6055000000000090122027',
       // Číslo účtu, jak ho uvidí zákazník, např. '19-2000145399/0800'.
-      accountDisplay: '',
+      accountDisplay: '90122027/5500',
     },
     // Splatnost převodu ve dnech.
     dueDays: 5,

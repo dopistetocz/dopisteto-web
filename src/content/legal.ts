@@ -43,13 +43,13 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: 'Doprava',
         body: [
-          'Zboží doručuje Zásilkovna na výdejní místo, do Z-BOXu nebo na adresu v České republice. Odesíláme do dvou pracovních dnů od přijetí platby.',
+          'Zboží doručujeme do AlzaBoxu, přes Zásilkovnu na výdejní místo, do Z-BOXu nebo na adresu v České republice. Odesíláme do dvou pracovních dnů od přijetí platby.',
         ],
       },
       {
         heading: 'Odstoupení od smlouvy',
         body: [
-          'Jako spotřebitel můžete od smlouvy odstoupit do 14 dnů od převzetí zboží bez udání důvodu. Stačí nám to napsat e-mailem a zboží nepoškozené a nepopsané poslat zpět na adresu sídla. Náklady na vrácení nesete vy.',
+          'Jako spotřebitel můžete od smlouvy odstoupit do 14 dnů od převzetí zboží bez udání důvodu. Stačí nám to napsat e-mailem a zboží nepoškozené a nepopsané poslat zpět na adresu sídla. Náklady na vrácení zboží (poštovné) nesete vy.',
           'Peníze včetně ceny nejlevnější nabízené dopravy vrátíme do 14 dnů od odstoupení, nejdříve však po vrácení zboží nebo prokázání jeho odeslání.',
         ],
       },
@@ -97,7 +97,7 @@ export const legalDocs: LegalDoc[] = [
       {
         heading: 'Komu údaje předáváme',
         body: [
-          'Dopravci (Zásilkovna), poskytovateli platební brány (Stripe, pokud platíte kartou), službě pro odesílání e-mailů (Resend) a provozovateli hostingu (Cloudflare).',
+          'Dopravci (Alza.cz, Zásilkovna), poskytovateli platební brány (Stripe, pokud platíte kartou), službě pro odesílání e-mailů (Resend) a provozovateli hostingu (Cloudflare).',
         ],
       },
       {

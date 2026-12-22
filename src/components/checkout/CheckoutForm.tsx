@@ -94,7 +94,10 @@ export function CheckoutForm() {
                   name="shipping"
                   className="h-4 w-4 accent-[var(--accent)]"
                   checked={m.id === shippingMethodId}
-                  onChange={() => setShippingMethodId(m.id)}
+                  onChange={() => {
+                    setShippingMethodId(m.id);
+                    setPickupPoint(undefined);
+                  }}
                 />
                 <span className="grow">{m.name}</span>
                 <span className="text-muted">{totals.freeShipping ? 'zdarma' : formatCzk(m.priceCzk)}</span>
@@ -103,7 +106,26 @@ export function CheckoutForm() {
           </div>
 
           <div className="mt-6">
-            {method?.requiresPickupPoint ? (
+            {method?.requiresPickupPoint && method.pickupProvider === 'alzabox' ? (
+              <div>
+                <a
+                  href="https://www.alza.cz/alzabox"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-block border border-accent px-5 py-3 text-accent hover:bg-accent hover:text-paper"
+                >
+                  Najít AlzaBox na mapě ↗
+                </a>
+                <Field
+                  label="Vybraný AlzaBox"
+                  hint="Na mapě si vyberte AlzaBox a sem napište jeho název nebo adresu."
+                  placeholder="AlzaBox Praha 7, Veletržní 12"
+                  value={pickupPoint?.name ?? ''}
+                  onChange={(e) => setPickupPoint(e.target.value ? { id: '', name: e.target.value } : undefined)}
+                  className="mt-5"
+                />
+              </div>
+            ) : method?.requiresPickupPoint ? (
               <PacketaPicker value={pickupPoint} onChange={setPickupPoint} />
             ) : (
               <div className="grid gap-5 sm:grid-cols-3">

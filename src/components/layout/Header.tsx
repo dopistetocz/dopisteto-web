@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { site } from '../../data/site';
 import { useCart } from '../../features/cart/CartContext';
+import { products } from '../../data/products';
 
 export function Header() {
   const cart = useCart();
@@ -15,9 +16,11 @@ export function Header() {
           <Link to="/#nahled" className="hidden hover:text-accent sm:inline">
             Náhled
           </Link>
-          <Link to="/#edice" className="hidden hover:text-accent sm:inline">
-            Edice
-          </Link>
+          {products.length > 1 && (
+            <Link to="/#edice" className="hidden hover:text-accent sm:inline">
+              Edice
+            </Link>
+          )}
           <Link to="/#otazky" className="hidden hover:text-accent sm:inline">
             Otázky
           </Link>

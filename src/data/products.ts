@@ -117,7 +117,7 @@ export const products: Product[] = [
     faq: [
       {
         q: 'Jak dlouho trvá doručení?',
-        a: 'Deník odesíláme přes Zásilkovnu do dvou pracovních dnů od přijetí platby. Na výdejním místě nebo v Z-BOXu bývá obvykle další pracovní den.',
+        a: 'Deník odesíláme do AlzaBoxu nebo přes Zásilkovnu do dvou pracovních dnů od přijetí platby. Na místě bývá obvykle za 1–3 pracovní dny.',
       },
       {
         q: 'Hodí se deník i pro páry, které nepijí alkohol?',
@@ -133,56 +133,10 @@ export const products: Product[] = [
       },
       {
         q: 'Můžu deník vrátit?',
-        a: 'Nepopsaný deník můžete vrátit do 14 dnů od převzetí bez udání důvodu. Postup najdete v obchodních podmínkách.',
+        a: 'Nepopsaný deník můžete vrátit do 14 dnů od převzetí bez udání důvodu. Poštovné za vrácení platíte vy. Postup najdete v obchodních podmínkách.',
       },
     ],
   },
 
-  // ---------- Připravované svazky (ukázka, jak přidat další deník) ----------
-  {
-    slug: '50-destinaci',
-    name: '50 destinací',
-    kicker: 'Cestovatelský deník',
-    tagline: 'Padesát míst, která stojí za cestu i za zápis.',
-    volume: 2,
-    status: 'coming-soon',
-    priceCzk: 499,
-    freeShipping: true,
-    description: 'Cestovatelský deník s místem na zápisky, mapy a fotky z cest.',
-    specs: [],
-    howTo: [],
-    variants: [
-      {
-        id: 'lesni',
-        name: 'Lesní zelená',
-        colors: { paper: '#F1EEE4', accent: '#2F4A3A', ink: '#1F2420' },
-        images: [],
-        inStock: false,
-      },
-    ],
-    faq: [],
-  },
-  {
-    slug: 'denik-discipliny',
-    name: 'Deník disciplíny',
-    kicker: 'Deník návyků',
-    tagline: 'Jeden den, jedna strana, žádné výmluvy.',
-    volume: 3,
-    status: 'coming-soon',
-    priceCzk: 499,
-    freeShipping: true,
-    description: 'Deník pro každodenní zápis návyků a pokroku.',
-    specs: [],
-    howTo: [],
-    variants: [
-      {
-        id: 'grafit',
-        name: 'Grafitová',
-        colors: { paper: '#EFEEEA', accent: '#2B2B2B', ink: '#1C1C1C' },
-        images: [],
-        inStock: false,
-      },
-    ],
-    faq: [],
-  },
+  // Další deníky přidej sem jako nový objekt (viz komentář nahoře).
 ];

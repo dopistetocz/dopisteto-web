@@ -70,6 +70,8 @@ export interface ShippingMethod {
   priceCzk: number;
   /** true = zákazník vybírá výdejní místo, false = vyplňuje adresu. */
   requiresPickupPoint: boolean;
+  /** Kdo výdejní místo provozuje. Zásilkovna má widget s mapou, AlzaBox se zadává textem. */
+  pickupProvider?: 'packeta' | 'alzabox';
 }
 
 export interface SiteConfig {
