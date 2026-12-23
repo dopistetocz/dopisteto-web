@@ -26,7 +26,7 @@ export const onRequestPost = async ({ request, env }: { request: Request; env: E
   if (errors.length) return json({ errors }, 400);
 
   const order = buildOrderRecord(input, 'manual');
-  const emailSent = await notifyNewOrder(env, order);
+  const emailSent = await notifyNewOrder(env, order, new URL(request.url).origin);
 
   const confirmation: OrderConfirmation = {
     orderNumber: order.orderNumber,

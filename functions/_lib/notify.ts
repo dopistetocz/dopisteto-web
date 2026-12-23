@@ -2,21 +2,24 @@ import { site } from '../../src/data/site.js';
 import { buildSpayd } from '../../src/lib/order.js';
 import { findShippingMethod, formatCzk } from '../../src/lib/pricing.js';
 import type { OrderRecord } from '../../src/lib/types.js';
+import { signPaymentLink } from './sign.js';
 
 /** Proměnné prostředí z Cloudflare Pages (Settings → Variables and Secrets). */
 export interface Env {
   RESEND_API_KEY?: string;
   ORDER_EMAIL_FROM?: string;
   ORDER_NOTIFY_EMAIL?: string;
+  /** Libovolný dlouhý náhodný text. Podepisuje odkaz „Platba přišla“ v e-mailu provozovateli. */
+  ADMIN_SECRET?: string;
 }
 
 // Odesílání e-mailů přes Resend (https://resend.com).
 // Další kanály (Telegram, Discord, Google tabulka) přidej do notifyNewOrder().
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]!);
 
-async function sendEmail(env: Env, to: string, subject: string, html: string, replyTo?: string) {
+export async function sendEmail(env: Env, to: string, subject: string, html: string, replyTo?: string) {
   const key = env.RESEND_API_KEY;
   if (!key) {
     console.log(`[e-mail neodeslán – chybí RESEND_API_KEY] ${to}: ${subject}`);
@@ -37,7 +40,16 @@ async function sendEmail(env: Env, to: string, subject: string, html: string, re
   return res.ok;
 }
 
-function orderHtml(order: OrderRecord, forOwner: boolean): string {
+export function deliveryText(order: OrderRecord): string {
+  const c = order.input.customer;
+  const method = findShippingMethod(order.input.shippingMethodId);
+  const where = method?.requiresPickupPoint
+    ? `${order.input.pickupPoint?.name ?? ''}${order.input.pickupPoint?.id ? ` (ID ${order.input.pickupPoint.id})` : ''}`
+    : `${c.street}, ${c.zip} ${c.city}`;
+  return `${method?.name ?? ''}: ${where}`;
+}
+
+function orderHtml(order: OrderRecord, forOwner: boolean, confirmUrl?: string): string {
   const { input, lines, totals } = order;
   const c = input.customer;
   const method = findShippingMethod(input.shippingMethodId);
@@ -61,8 +73,12 @@ function orderHtml(order: OrderRecord, forOwner: boolean): string {
        Variabilní symbol: ${order.orderNumber}<br>
        Splatnost: ${site.payments.dueDays} dní</p>`;
 
+  const confirmBtn = confirmUrl
+    ? `<p style="margin:20px 0"><a href="${confirmUrl}" style="background:#8E2A1F;color:#F4EEE3;padding:12px 18px;text-decoration:none;font-family:Arial,sans-serif">Platba přišla – potvrdit zákazníkovi</a></p>
+       <p style="font-size:12px;color:#7A6A5E">Tlačítko otevře stránku, kde odeslání potvrdíš. Zákazníkovi přijde e-mail, že platba dorazila a deník odesíláte.</p>`
+    : '';
   const intro = forOwner
-    ? `<p>Nová objednávka č. <strong>${order.orderNumber}</strong>.</p>`
+    ? `<p>Nová objednávka č. <strong>${order.orderNumber}</strong>.</p>${confirmBtn}`
     : `<p>Dobrý den,</p><p>děkujeme za objednávku č. <strong>${order.orderNumber}</strong>. ${
         order.paid
           ? 'Platbu jsme přijali a deník brzy odešleme.'
@@ -86,9 +102,21 @@ function orderHtml(order: OrderRecord, forOwner: boolean): string {
 }
 
 /** Pošle upozornění provozovateli a potvrzení zákazníkovi. Vrací, zda zákazníkův e-mail odešel. */
-export async function notifyNewOrder(env: Env, order: OrderRecord): Promise<boolean> {
+export async function notifyNewOrder(env: Env, order: OrderRecord, origin: string): Promise<boolean> {
   const ownerEmail = env.ORDER_NOTIFY_EMAIL || site.contact.email;
   const paidLabel = order.paid ? 'zaplaceno' : 'čeká na platbu';
+
+  let confirmUrl: string | undefined;
+  if (env.ADMIN_SECRET && !order.paid) {
+    const { d, s } = await signPaymentLink(env.ADMIN_SECRET, {
+      n: order.orderNumber,
+      e: order.input.customer.email,
+      m: order.input.customer.name,
+      t: order.totals.totalCzk,
+      d: deliveryText(order),
+    });
+    confirmUrl = `${origin}/api/confirm-payment?d=${d}&s=${s}`;
+  }
 
   console.log('[objednávka]', JSON.stringify({ ...order, spayd: buildSpayd(order.totals.totalCzk, order.orderNumber) }));
 
@@ -97,7 +125,7 @@ export async function notifyNewOrder(env: Env, order: OrderRecord): Promise<bool
       env,
       ownerEmail,
       `Nová objednávka ${order.orderNumber} (${formatCzk(order.totals.totalCzk)}, ${paidLabel})`,
-      orderHtml(order, true),
+      orderHtml(order, true, confirmUrl),
       order.input.customer.email,
     ),
     sendEmail(

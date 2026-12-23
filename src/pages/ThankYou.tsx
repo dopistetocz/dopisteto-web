@@ -51,7 +51,7 @@ export function ThankYou() {
           <p className="mt-6 text-muted">
             {order.emailSent
               ? 'Stejné údaje jsme vám poslali e-mailem.'
-              : `Potvrzovací e-mail se nepodařilo odeslat. Platební údaje si prosím uložte; kdyby cokoli, napište na ${site.contact.email}.`}
+              : `Platební údaje si prosím uložte nebo vyfoťte. Kdyby cokoli, napište nám na ${site.contact.email}.`}
           </p>
         </>
       )}

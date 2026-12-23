@@ -109,7 +109,7 @@ export function CheckoutForm() {
             {method?.requiresPickupPoint && method.pickupProvider === 'alzabox' ? (
               <div>
                 <a
-                  href="https://www.alza.cz/alzabox"
+                  href="https://mapy.com/cs/zakladni?q=AlzaBox"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-block border border-accent px-5 py-3 text-accent hover:bg-accent hover:text-paper"
@@ -118,8 +118,8 @@ export function CheckoutForm() {
                 </a>
                 <Field
                   label="Vybraný AlzaBox"
-                  hint="Na mapě si vyberte AlzaBox a sem napište jeho název nebo adresu."
-                  placeholder="AlzaBox Praha 7, Veletržní 12"
+                  hint="Na mapě najděte AlzaBox, který je vám nejblíž, a sem napište jeho adresu."
+                  placeholder="Budějovická 615/47, Praha 4"
                   value={pickupPoint?.name ?? ''}
                   onChange={(e) => setPickupPoint(e.target.value ? { id: '', name: e.target.value } : undefined)}
                   className="mt-5"

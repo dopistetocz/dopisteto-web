@@ -91,6 +91,12 @@ E-maily posílá [Resend](https://resend.com) (bezplatný tarif stačí).
 
 Bez klíče se objednávky jen vypisují do logu funkce v Cloudflare (Workers & Pages → projekt → Functions → Logs).
 
+### Potvrzení platby zákazníkovi
+
+V Cloudflare přidej Secret `ADMIN_SECRET` (libovolný dlouhý náhodný text). V každém e-mailu o nové objednávce se pak objeví tlačítko **„Platba přišla – potvrdit zákazníkovi“**. Otevře stránku s rekapitulací a po kliknutí na tlačítko odejde zákazníkovi e-mail „Dobrý den, potvrzujeme objednávku…“. Odkaz je podepsaný, takže ho nikdo jiný nepodvrhne. Text e-mailu upravíš ve `functions/api/confirm-payment.ts`.
+
+Zákazníkům Resend doručuje až s ověřenou doménou.
+
 ## 6. Zásilkovna
 
 Ceny dopravy uprav v `src/data/site.ts` → `shipping.methods` podle svého ceníku.
