@@ -13,7 +13,7 @@ export const site: SiteConfig = {
   },
 
   contact: {
-    email: 'dopiste.to@gmail.com',
+    email: 'dopisteto.cz@gmail.com',
     // Odkaz na profil, až bude účet založený. Prázdné = odkaz se nezobrazí.
     instagram: 'https://www.instagram.com/dopisteto/',
   },
@@ -50,12 +50,6 @@ export const site: SiteConfig = {
         // Ceny ověř v aplikaci/ceníku Zásilkovny a uprav.
         priceCzk: 89,
         requiresPickupPoint: true,
-      },
-      {
-        id: 'packeta-home',
-        name: 'Zásilkovna – doručení na adresu',
-        priceCzk: 129,
-        requiresPickupPoint: false,
       },
     ],
   },

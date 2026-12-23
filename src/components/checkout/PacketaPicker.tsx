@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../ui/Button';
-import { Field } from '../ui/Field';
+import { MapPickupField } from './MapPickupField';
 
 const WIDGET_URL = 'https://widget.packeta.com/v6/www/js/library.js';
 const API_KEY = import.meta.env.VITE_PACKETA_API_KEY;
@@ -13,6 +13,8 @@ export interface PickupPoint {
 interface Props {
   value: PickupPoint | undefined;
   onChange(point: PickupPoint | undefined): void;
+  onBlur?(): void;
+  error?: string;
 }
 
 function loadWidget(): Promise<void> {
@@ -30,7 +32,7 @@ function loadWidget(): Promise<void> {
  * Výběr výdejního místa / Z-BOXu přes oficiální widget Zásilkovny.
  * Bez klíče VITE_PACKETA_API_KEY (nebo když se widget nenačte) se zobrazí textové pole.
  */
-export function PacketaPicker({ value, onChange }: Props) {
+export function PacketaPicker({ value, onChange, onBlur, error }: Props) {
   const [fallback, setFallback] = useState(!API_KEY);
 
   async function openWidget() {
@@ -52,12 +54,15 @@ export function PacketaPicker({ value, onChange }: Props) {
 
   if (fallback) {
     return (
-      <Field
-        label="Výdejní místo nebo Z-BOX"
-        hint="Napište název a adresu místa, kam chcete deník poslat."
-        placeholder="Z-BOX Praha 7, Dukelských hrdinů 12"
+      <MapPickupField
+        mapUrl="https://mapy.com/cs/zakladni?q=Z%C3%A1silkovna"
+        mapLabel="Otevřít mapu Zásilkovny"
+        what="výdejní místo nebo Z-BOX"
+        label="Adresa výdejního místa nebo Z-BOXu"
         value={value?.name ?? ''}
-        onChange={(e) => onChange(e.target.value ? { id: '', name: e.target.value } : undefined)}
+        onChange={(v) => onChange(v ? { id: '', name: v } : undefined)}
+        onBlur={onBlur}
+        error={error}
       />
     );
   }
@@ -69,9 +74,10 @@ export function PacketaPicker({ value, onChange }: Props) {
       ) : (
         <p className="text-muted">Zatím není vybrané žádné místo.</p>
       )}
-      <Button variant="outline" className="mt-3" onClick={openWidget}>
-        {value ? 'Změnit výdejní místo' : 'Vybrat výdejní místo'}
+      <Button variant="outline" className="mt-3 w-full sm:w-auto" onClick={openWidget}>
+        {value ? 'Změnit výdejní místo' : 'Vybrat výdejní místo na mapě'}
       </Button>
+      {error && !value && <p className="mt-2 text-sm text-accent">{error}</p>}
     </div>
   );
 }

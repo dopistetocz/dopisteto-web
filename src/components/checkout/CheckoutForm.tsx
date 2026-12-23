@@ -3,11 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { site } from '../../data/site';
 import { useCart } from '../../features/cart/CartContext';
 import { submitOrder } from '../../features/checkout/submitOrder';
-import { validateOrder } from '../../lib/order';
+import { LIMITS, validateFields, validateOrder, type FieldKey } from '../../lib/order';
 import { calcTotals, findShippingMethod, formatCzk, resolveLines } from '../../lib/pricing';
 import type { OrderInput } from '../../lib/types';
 import { Button } from '../ui/Button';
 import { Field } from '../ui/Field';
+import { MapPickupField } from './MapPickupField';
 import { PacketaPicker, type PickupPoint } from './PacketaPicker';
 
 const emptyCustomer: OrderInput['customer'] = { name: '', email: '', phone: '', street: '', city: '', zip: '' };
@@ -25,6 +26,8 @@ export function CheckoutForm() {
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [sending, setSending] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [touched, setTouched] = useState<Set<FieldKey>>(new Set());
 
   const lines = resolveLines(cart.items);
   const totals = calcTotals(lines, shippingMethodId);
@@ -33,19 +36,31 @@ export function CheckoutForm() {
   const set = (key: keyof OrderInput['customer']) => (e: { target: { value: string } }) =>
     setCustomer((c) => ({ ...c, [key]: e.target.value }));
 
+  const draft: OrderInput = {
+    items: cart.items,
+    customer,
+    shippingMethodId,
+    pickupPoint: method?.requiresPickupPoint ? pickupPoint : undefined,
+    note,
+    termsAccepted,
+  };
+  const fieldErrors = validateFields(draft);
+  /** Chybu u pole ukážeme, až ho zákazník opustí nebo zkusí objednávku odeslat. */
+  const err = (k: FieldKey) => (submitted || touched.has(k) ? fieldErrors[k] : undefined);
+  const touch = (k: FieldKey) => () => setTouched((t) => new Set(t).add(k));
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const input: OrderInput = {
-      items: cart.items,
-      customer,
-      shippingMethodId,
-      pickupPoint: method?.requiresPickupPoint ? pickupPoint : undefined,
-      note: note.trim().slice(0, 500),
-      termsAccepted,
-    };
+    setSubmitted(true);
+    const input: OrderInput = { ...draft, note: note.trim().slice(0, LIMITS.note) };
 
     const problems = validateOrder(input);
-    if (problems.length) return setErrors(problems);
+    if (problems.length) {
+      const hasFieldErrors = Object.keys(validateFields(input)).length > 0;
+      setErrors(hasFieldErrors ? ['Zkontrolujte prosím červeně označená pole.'] : problems);
+      document.querySelector('[aria-invalid="true"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
 
     setErrors([]);
     setSending(true);
@@ -78,9 +93,43 @@ export function CheckoutForm() {
         <fieldset>
           <legend className="font-serif text-2xl font-bold">Kontaktní údaje</legend>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <Field label="Jméno a příjmení" autoComplete="name" value={customer.name} onChange={set('name')} className="sm:col-span-2" />
-            <Field label="E-mail" type="email" autoComplete="email" value={customer.email} onChange={set('email')} />
-            <Field label="Telefon" type="tel" autoComplete="tel" value={customer.phone} onChange={set('phone')} />
+            <Field
+              label="Jméno a příjmení"
+              autoComplete="name"
+              autoCapitalize="words"
+              maxLength={LIMITS.name}
+              placeholder="Jana Nováková"
+              value={customer.name}
+              onChange={set('name')}
+              onBlur={touch('name')}
+              error={err('name')}
+              className="sm:col-span-2"
+            />
+            <Field
+              label="E-mail"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              maxLength={LIMITS.email}
+              placeholder="jana@email.cz"
+              value={customer.email}
+              onChange={set('email')}
+              onBlur={touch('email')}
+              error={err('email')}
+            />
+            <Field
+              label="Telefon"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              maxLength={LIMITS.phone}
+              placeholder="777 123 456"
+              value={customer.phone}
+              onChange={set('phone')}
+              onBlur={touch('phone')}
+              error={err('phone')}
+            />
           </div>
         </fieldset>
 
@@ -100,38 +149,30 @@ export function CheckoutForm() {
                   }}
                 />
                 <span className="grow">{m.name}</span>
-                <span className="text-muted">{totals.freeShipping ? 'zdarma' : formatCzk(m.priceCzk)}</span>
+                <span className="whitespace-nowrap text-muted">{totals.freeShipping ? 'zdarma' : formatCzk(m.priceCzk)}</span>
               </label>
             ))}
           </div>
 
           <div className="mt-6">
             {method?.requiresPickupPoint && method.pickupProvider === 'alzabox' ? (
-              <div>
-                <a
-                  href="https://mapy.com/cs/zakladni?q=AlzaBox"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block border border-accent px-5 py-3 text-accent hover:bg-accent hover:text-paper"
-                >
-                  Najít AlzaBox na mapě ↗
-                </a>
-                <Field
-                  label="Vybraný AlzaBox"
-                  hint="Na mapě najděte AlzaBox, který je vám nejblíž, a sem napište jeho adresu."
-                  placeholder="Budějovická 615/47, Praha 4"
-                  value={pickupPoint?.name ?? ''}
-                  onChange={(e) => setPickupPoint(e.target.value ? { id: '', name: e.target.value } : undefined)}
-                  className="mt-5"
-                />
-              </div>
+              <MapPickupField
+                mapUrl="https://mapy.com/cs/zakladni?q=AlzaBox"
+                mapLabel="Otevřít mapu AlzaBoxů"
+                what="AlzaBox"
+                label="Adresa AlzaBoxu"
+                value={pickupPoint?.name ?? ''}
+                onChange={(v) => setPickupPoint(v ? { id: '', name: v } : undefined)}
+                onBlur={touch('pickup')}
+                error={err('pickup')}
+              />
             ) : method?.requiresPickupPoint ? (
-              <PacketaPicker value={pickupPoint} onChange={setPickupPoint} />
+              <PacketaPicker value={pickupPoint} onChange={setPickupPoint} onBlur={touch('pickup')} error={err('pickup')} />
             ) : (
               <div className="grid gap-5 sm:grid-cols-3">
-                <Field label="Ulice a číslo" autoComplete="street-address" value={customer.street} onChange={set('street')} className="sm:col-span-3" />
-                <Field label="Město" autoComplete="address-level2" value={customer.city} onChange={set('city')} className="sm:col-span-2" />
-                <Field label="PSČ" autoComplete="postal-code" inputMode="numeric" value={customer.zip} onChange={set('zip')} />
+                <Field label="Ulice a číslo" autoComplete="street-address" maxLength={80} value={customer.street} onChange={set('street')} onBlur={touch('street')} error={err('street')} className="sm:col-span-3" />
+                <Field label="Město" autoComplete="address-level2" maxLength={60} value={customer.city} onChange={set('city')} onBlur={touch('city')} error={err('city')} className="sm:col-span-2" />
+                <Field label="PSČ" autoComplete="postal-code" inputMode="numeric" maxLength={6} value={customer.zip} onChange={set('zip')} onBlur={touch('zip')} error={err('zip')} />
               </div>
             )}
           </div>
@@ -139,7 +180,7 @@ export function CheckoutForm() {
 
         <fieldset>
           <legend className="font-serif text-2xl font-bold">Poznámka</legend>
-          <Field label="Chcete nám něco vzkázat? (nepovinné)" value={note} onChange={(e) => setNote(e.target.value)} className="mt-5" />
+          <Field label="Chcete nám něco vzkázat? (nepovinné)" maxLength={LIMITS.note} value={note} onChange={(e) => setNote(e.target.value)} className="mt-5" />
         </fieldset>
       </div>
 
@@ -183,6 +224,7 @@ export function CheckoutForm() {
             .
           </span>
         </label>
+        {err('terms') && <p className="mt-2 text-sm text-accent">{err('terms')}</p>}
 
         {errors.length > 0 && (
           <ul role="alert" className="mt-5 list-disc space-y-1 border-l-2 border-accent pl-8 text-sm text-accent">

@@ -56,7 +56,7 @@ export function BuyBox({ product, variant, onSelectVariant }: Props) {
 
           <div className="mt-6">
             {canBuy ? (
-              <Button onClick={() => cart.add(product.slug, variant.id)}>Přidat do košíku</Button>
+              <Button className="w-full sm:w-auto" onClick={() => cart.add(product.slug, variant.id)}>Přidat do košíku</Button>
             ) : (
               <>
                 <p className="text-muted">

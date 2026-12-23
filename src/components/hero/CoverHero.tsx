@@ -21,14 +21,14 @@ export function CoverHero({ product }: { product: Product }) {
         <p className="text-sm text-muted">{product.kicker}</p>
 
         <div className="mt-auto pt-40">
-          <h1 className="font-serif text-[clamp(4.5rem,17vw,13.5rem)] italic leading-[0.9] tracking-tight text-accent">
+          <h1 className="font-serif text-[clamp(4.5rem,17vw,13.5rem)] italic leading-[1.02] tracking-tight text-accent pb-[0.14em]">
             {product.name}
           </h1>
-          <p className="mt-6 max-w-xl font-serif text-2xl leading-snug sm:text-3xl">{product.tagline}</p>
+          <p className="mt-3 max-w-xl font-serif text-2xl leading-snug sm:mt-5 sm:text-3xl">{product.tagline}</p>
 
           <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
             {available ? (
-              <a href="#koupit" className={buttonClass('solid')}>
+              <a href="#koupit" className={buttonClass('solid', 'w-full sm:w-auto')}>
                 Koupit deník za {formatCzk(product.priceCzk)}
               </a>
             ) : (
